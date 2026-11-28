@@ -1,0 +1,4 @@
+- no code comment
+- always try to use the java record when a dto is uneed
+- no @Autowire needed
+- Keep the visibilty as package level when needed even controllers or service
