@@ -15,7 +15,9 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
@@ -51,7 +53,31 @@ class Customer {
 	@Column(nullable = false)
 	private CustomerState state = CustomerState.ACTIVE;
 
+	@Column
+	private String stateReason;
+
+	@Builder.Default
+	@Column(nullable = false)
+	private boolean kycVerified = true;
+
+	@Builder.Default
+	@Enumerated(EnumType.STRING)
+	@Column(nullable = false)
+	private RiskProfile riskProfile = RiskProfile.MODERATE;
+
+	@Builder.Default
+	@Column(nullable = false, precision = 19, scale = 4)
+	private BigDecimal cashBalance = BigDecimal.ZERO;
+
+	@Builder.Default
+	@Column(nullable = false, length = 3)
+	private String currency = "USD";
+
 	@CreationTimestamp
 	@Column(nullable = false, updatable = false)
 	private LocalDateTime createdAt;
+
+	@UpdateTimestamp
+	@Column(nullable = false)
+	private LocalDateTime updatedAt;
 }

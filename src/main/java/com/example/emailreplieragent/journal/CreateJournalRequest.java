@@ -3,9 +3,11 @@ package com.example.emailreplieragent.journal;
 import lombok.Builder;
 
 @Builder
-public record CreateJournalRequest(
+record CreateJournalRequest(
 		String customerNumber,
 		JournalType type,
+		JournalDirection direction,
+		String subject,
 		String content,
 		String author
 ) {

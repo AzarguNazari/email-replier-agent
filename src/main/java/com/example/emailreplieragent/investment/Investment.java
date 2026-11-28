@@ -18,6 +18,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -37,8 +38,8 @@ public abstract class Investment {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
 
-	@Column(name = "customer_id", nullable = false)
-	private Long customerId;
+	@Column(name = "customer_number", nullable = false)
+	private String customerNumber;
 
 	@Enumerated(EnumType.STRING)
 	@Column(nullable = false, updatable = false)
@@ -47,11 +48,17 @@ public abstract class Investment {
 	@Column(nullable = false)
 	private String symbol;
 
-	@Column(precision = 19, scale = 6)
+	@Column
+	private String name;
+
+	@Column(nullable = false, precision = 19, scale = 6)
 	private BigDecimal quantity;
 
-	@Column(precision = 19, scale = 4)
+	@Column(nullable = false, precision = 19, scale = 4)
 	private BigDecimal purchasePrice;
+
+	@Column(nullable = false, precision = 19, scale = 4)
+	private BigDecimal currentPrice;
 
 	@Column
 	private LocalDate purchaseDate;
@@ -59,4 +66,8 @@ public abstract class Investment {
 	@CreationTimestamp
 	@Column(nullable = false, updatable = false)
 	private LocalDateTime createdAt;
+
+	@UpdateTimestamp
+	@Column(nullable = false)
+	private LocalDateTime updatedAt;
 }

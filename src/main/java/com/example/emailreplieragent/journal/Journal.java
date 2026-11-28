@@ -8,6 +8,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -21,10 +22,10 @@ import java.time.LocalDateTime;
 @Table(name = "journals")
 @Getter
 @Setter
-@NoArgsConstructor
-@AllArgsConstructor
+@NoArgsConstructor(access = AccessLevel.PACKAGE)
+@AllArgsConstructor(access = AccessLevel.PACKAGE)
 @Builder
-public class Journal {
+class Journal {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -36,6 +37,14 @@ public class Journal {
 	@Enumerated(EnumType.STRING)
 	@Column(nullable = false)
 	private JournalType type;
+
+	@Builder.Default
+	@Enumerated(EnumType.STRING)
+	@Column(nullable = false)
+	private JournalDirection direction = JournalDirection.INBOUND;
+
+	@Column
+	private String subject;
 
 	@Column(nullable = false, length = 4000)
 	private String content;

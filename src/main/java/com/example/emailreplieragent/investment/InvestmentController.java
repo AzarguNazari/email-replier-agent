@@ -4,6 +4,7 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -21,21 +22,34 @@ class InvestmentController {
 	private final InvestmentService investmentService;
 
 	@PostMapping
-	public ResponseEntity<InvestmentResponse> create(@RequestBody CreateInvestmentRequest request) {
+	ResponseEntity<InvestmentResponse> create(@RequestBody CreateInvestmentRequest request) {
 		InvestmentResponse saved = investmentService.save(request);
 		return ResponseEntity.created(URI.create("/api/investments/" + saved.id()))
 				.body(saved);
 	}
 
 	@GetMapping("/{id}")
-	public ResponseEntity<InvestmentResponse> getById(@PathVariable Long id) {
+	ResponseEntity<InvestmentResponse> getById(@PathVariable Long id) {
 		return investmentService.getById(id)
 				.map(ResponseEntity::ok)
 				.orElseGet(() -> ResponseEntity.<InvestmentResponse>notFound().build());
 	}
 
-	@GetMapping("/customer/{customerId}")
-	public ResponseEntity<List<InvestmentResponse>> getByCustomerId(@PathVariable Long customerId) {
-		return ResponseEntity.ok(investmentService.getByCustomerId(customerId));
+	@GetMapping("/customer/{customerNumber}")
+	ResponseEntity<List<InvestmentResponse>> getByCustomerNumber(@PathVariable String customerNumber) {
+		return ResponseEntity.ok(investmentService.getByCustomerNumber(customerNumber));
+	}
+
+	@GetMapping("/customer/{customerNumber}/portfolio")
+	ResponseEntity<PortfolioResponse> getPortfolio(@PathVariable String customerNumber) {
+		return ResponseEntity.ok(investmentService.getPortfolio(customerNumber));
+	}
+
+	@PatchMapping("/symbol/{symbol}/price")
+	ResponseEntity<List<InvestmentResponse>> updateMarketPrice(
+			@PathVariable String symbol,
+			@RequestBody UpdateMarketPriceRequest request
+	) {
+		return ResponseEntity.ok(investmentService.updateMarketPrice(symbol, request));
 	}
 }

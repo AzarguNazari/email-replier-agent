@@ -7,11 +7,13 @@ import java.time.LocalDate;
 
 @Builder
 record CreateInvestmentRequest(
-		Long customerId,
+		String customerNumber,
 		InvestmentType type,
 		String symbol,
+		String name,
 		BigDecimal quantity,
 		BigDecimal purchasePrice,
+		BigDecimal currentPrice,
 		LocalDate purchaseDate,
 		String exchange,
 		BigDecimal expenseRatio

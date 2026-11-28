@@ -4,5 +4,6 @@ public enum JournalType {
 	EMAIL,
 	PHONE,
 	CHAT,
-	SMS
+	SMS,
+	NOTE
 }

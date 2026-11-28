@@ -4,7 +4,9 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
 
-public interface JournalRepository extends JpaRepository<Journal, Long> {
+interface JournalRepository extends JpaRepository<Journal, Long> {
 
-	List<Journal> findByCustomerNumber(String customerNumber);
+	List<Journal> findByCustomerNumberOrderByDateDesc(String customerNumber);
+
+	List<Journal> findByCustomerNumberAndTypeOrderByDateDesc(String customerNumber, JournalType type);
 }

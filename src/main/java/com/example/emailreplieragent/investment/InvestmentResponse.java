@@ -9,14 +9,20 @@ import java.time.LocalDateTime;
 @Builder
 record InvestmentResponse(
 		Long id,
-		Long customerId,
+		String customerNumber,
 		InvestmentType type,
 		String symbol,
+		String name,
 		BigDecimal quantity,
 		BigDecimal purchasePrice,
+		BigDecimal currentPrice,
+		BigDecimal totalCost,
+		BigDecimal marketValue,
+		BigDecimal unrealizedPnl,
 		LocalDate purchaseDate,
 		String exchange,
 		BigDecimal expenseRatio,
-		LocalDateTime createdAt
+		LocalDateTime createdAt,
+		LocalDateTime updatedAt
 ) {
 }
