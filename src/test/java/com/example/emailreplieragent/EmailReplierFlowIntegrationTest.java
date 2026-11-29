@@ -1,6 +1,5 @@
 package com.example.emailreplieragent;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -262,12 +261,12 @@ class EmailReplierFlowIntegrationTest {
 						.contentType(MediaType.APPLICATION_JSON)
 						.content("""
 								{
-								  "state": "FROZEN",
+								  "state": "BLOCKED",
 								  "reason": "Manual review"
 								}
 								"""))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.state").value("FROZEN"))
+				.andExpect(jsonPath("$.state").value("BLOCKED"))
 				.andExpect(jsonPath("$.stateReason").value("Manual review"));
 
 		mockMvc.perform(patch("/api/customers/CUST-3001/state")
