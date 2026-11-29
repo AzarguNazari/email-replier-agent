@@ -71,7 +71,7 @@ class Customer {
 
 	@Builder.Default
 	@Column(nullable = false, length = 3)
-	private String currency = "USD";
+	private String currency = "EUR";
 
 	@CreationTimestamp
 	@Column(nullable = false, updatable = false)

@@ -1,6 +1,5 @@
-package com.example.emailreplieragent.etf;
+package com.example.emailreplieragent.investment;
 
-import com.example.emailreplieragent.investment.Investment;
 import jakarta.persistence.Column;
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
@@ -18,7 +17,7 @@ import java.math.BigDecimal;
 @Setter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @SuperBuilder
-public class EtfInvestment extends Investment {
+class EtfInvestment extends Investment {
 
 	@Column(precision = 19, scale = 6)
 	private BigDecimal expenseRatio;

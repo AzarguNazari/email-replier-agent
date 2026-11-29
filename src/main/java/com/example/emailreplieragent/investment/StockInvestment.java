@@ -1,6 +1,5 @@
-package com.example.emailreplieragent.stock;
+package com.example.emailreplieragent.investment;
 
-import com.example.emailreplieragent.investment.Investment;
 import jakarta.persistence.Column;
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
@@ -16,7 +15,7 @@ import lombok.experimental.SuperBuilder;
 @Setter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @SuperBuilder
-public class StockInvestment extends Investment {
+class StockInvestment extends Investment {
 
 	@Column
 	private String exchange;

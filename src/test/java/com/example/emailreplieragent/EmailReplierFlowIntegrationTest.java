@@ -1,11 +1,14 @@
 package com.example.emailreplieragent;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 import org.testcontainers.containers.GenericContainer;
@@ -30,6 +33,7 @@ class EmailReplierFlowIntegrationTest {
 			.withCommand("sleep", "infinity");
 
 	private MockMvc mockMvc;
+	private final ObjectMapper objectMapper = new ObjectMapper();
 
 	@BeforeEach
 	void setUp(WebApplicationContext context) {
@@ -44,10 +48,12 @@ class EmailReplierFlowIntegrationTest {
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.firstName").value("Alice"))
 				.andExpect(jsonPath("$.state").value("ACTIVE"))
+				.andExpect(jsonPath("$.currency").value("EUR"))
 				.andExpect(jsonPath("$.cashBalance").value(12450.0));
 
 		mockMvc.perform(get("/api/investments/customer/CUST-1001/portfolio"))
 				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.currency").value("EUR"))
 				.andExpect(jsonPath("$.holdings.length()").value(3))
 				.andExpect(jsonPath("$.cashBalance").value(12450.0));
 
@@ -77,6 +83,7 @@ class EmailReplierFlowIntegrationTest {
 								}
 								"""))
 				.andExpect(status().isCreated())
+				.andExpect(jsonPath("$.currency").value("EUR"))
 				.andExpect(jsonPath("$.cashBalance").value(0));
 
 		mockMvc.perform(post("/api/orders")
@@ -199,5 +206,258 @@ class EmailReplierFlowIntegrationTest {
 								}
 								"""))
 				.andExpect(status().isConflict());
+	}
+
+	@Test
+	void customerStateAndKycGatingFlowsWork() throws Exception {
+		mockMvc.perform(get("/api/customers").param("state", "BLOCKED"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$[?(@.customerNumber=='CUST-1002')].currency").value("EUR"));
+
+		mockMvc.perform(post("/api/customers")
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("""
+								{
+								  "customerNumber": "CUST-3001",
+								  "firstName": "Elena",
+								  "lastName": "Rossi",
+								  "email": "elena.rossi@example.com",
+								  "kycVerified": false,
+								  "riskProfile": "CONSERVATIVE"
+								}
+								"""))
+				.andExpect(status().isCreated())
+				.andExpect(jsonPath("$.currency").value("EUR"))
+				.andExpect(jsonPath("$.kycVerified").value(false));
+
+		mockMvc.perform(post("/api/orders")
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("""
+								{
+								  "customerNumber": "CUST-3001",
+								  "orderType": "DEPOSIT",
+								  "totalAmount": 2000.00
+								}
+								"""))
+				.andExpect(status().isCreated())
+				.andExpect(jsonPath("$.status").value("EXECUTED"));
+
+		mockMvc.perform(post("/api/orders")
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("""
+								{
+								  "customerNumber": "CUST-3001",
+								  "orderType": "BUY",
+								  "investmentType": "ETF",
+								  "symbol": "VWCE",
+								  "quantity": 5,
+								  "unitPrice": 110.00
+								}
+								"""))
+				.andExpect(status().isCreated())
+				.andExpect(jsonPath("$.status").value("REJECTED"))
+				.andExpect(jsonPath("$.rejectionReason").value("KYC verification is required before trading or withdrawing"));
+
+		mockMvc.perform(patch("/api/customers/CUST-3001/state")
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("""
+								{
+								  "state": "FROZEN",
+								  "reason": "Manual review"
+								}
+								"""))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.state").value("FROZEN"))
+				.andExpect(jsonPath("$.stateReason").value("Manual review"));
+
+		mockMvc.perform(patch("/api/customers/CUST-3001/state")
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("""
+								{
+								  "state": "ACTIVE",
+								  "reason": "Review completed"
+								}
+								"""))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.state").value("ACTIVE"));
+	}
+
+	@Test
+	void etfCashLifecycleAndJournalChannelFlowsWork() throws Exception {
+		mockMvc.perform(post("/api/customers")
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("""
+								{
+								  "customerNumber": "CUST-4001",
+								  "firstName": "Lukas",
+								  "lastName": "Weber",
+								  "email": "lukas.weber@example.com",
+								  "cashBalance": 1000.00
+								}
+								"""))
+				.andExpect(status().isCreated())
+				.andExpect(jsonPath("$.currency").value("EUR"))
+				.andExpect(jsonPath("$.cashBalance").value(1000.0));
+
+		MvcResult createdInvestment = mockMvc.perform(post("/api/investments")
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("""
+								{
+								  "customerNumber": "CUST-4001",
+								  "type": "ETF",
+								  "symbol": "EUNL",
+								  "name": "iShares Core MSCI World",
+								  "quantity": 10,
+								  "purchasePrice": 80.00,
+								  "expenseRatio": 0.0020
+								}
+								"""))
+				.andExpect(status().isCreated())
+				.andExpect(jsonPath("$.type").value("ETF"))
+				.andExpect(jsonPath("$.expenseRatio").value(0.002))
+				.andReturn();
+
+		long investmentId = objectMapper.readTree(createdInvestment.getResponse().getContentAsString()).get("id").asLong();
+
+		mockMvc.perform(get("/api/investments/" + investmentId))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.symbol").value("EUNL"));
+
+		MvcResult buyOrder = mockMvc.perform(post("/api/orders")
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("""
+								{
+								  "customerNumber": "CUST-4001",
+								  "orderType": "BUY",
+								  "investmentType": "ETF",
+								  "symbol": "EUNL",
+								  "instrumentName": "iShares Core MSCI World",
+								  "quantity": 10,
+								  "unitPrice": 90.00,
+								  "expenseRatio": 0.0020
+								}
+								"""))
+				.andExpect(status().isCreated())
+				.andExpect(jsonPath("$.status").value("EXECUTED"))
+				.andReturn();
+
+		String buyOrderNumber = objectMapper.readTree(buyOrder.getResponse().getContentAsString()).get("orderNumber").asText();
+
+		mockMvc.perform(get("/api/orders/" + buyOrderNumber))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.orderNumber").value(buyOrderNumber))
+				.andExpect(jsonPath("$.symbol").value("EUNL"));
+
+		mockMvc.perform(get("/api/investments/customer/CUST-4001"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.length()").value(1))
+				.andExpect(jsonPath("$[0].quantity").value(20.0))
+				.andExpect(jsonPath("$[0].purchasePrice").value(85.0));
+
+		mockMvc.perform(post("/api/orders")
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("""
+								{
+								  "customerNumber": "CUST-4001",
+								  "orderType": "DIVIDEND",
+								  "symbol": "EUNL",
+								  "totalAmount": 50.00
+								}
+								"""))
+				.andExpect(status().isCreated())
+				.andExpect(jsonPath("$.status").value("EXECUTED"));
+
+		mockMvc.perform(post("/api/orders")
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("""
+								{
+								  "customerNumber": "CUST-4001",
+								  "orderType": "FEE",
+								  "totalAmount": 10.00
+								}
+								"""))
+				.andExpect(status().isCreated())
+				.andExpect(jsonPath("$.status").value("EXECUTED"));
+
+		mockMvc.perform(post("/api/orders")
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("""
+								{
+								  "customerNumber": "CUST-4001",
+								  "orderType": "WITHDRAWAL",
+								  "totalAmount": 40.00
+								}
+								"""))
+				.andExpect(status().isCreated())
+				.andExpect(jsonPath("$.status").value("EXECUTED"));
+
+		mockMvc.perform(get("/api/customers/CUST-4001"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.cashBalance").value(100.0));
+
+		mockMvc.perform(post("/api/orders")
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("""
+								{
+								  "customerNumber": "CUST-4001",
+								  "orderType": "SELL",
+								  "symbol": "EUNL",
+								  "quantity": 25,
+								  "unitPrice": 90.00
+								}
+								"""))
+				.andExpect(status().isCreated())
+				.andExpect(jsonPath("$.status").value("REJECTED"))
+				.andExpect(jsonPath("$.rejectionReason").value("Insufficient holdings for EUNL"));
+
+		mockMvc.perform(post("/api/orders")
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("""
+								{
+								  "customerNumber": "CUST-4001",
+								  "orderType": "SELL",
+								  "symbol": "EUNL",
+								  "quantity": 20,
+								  "unitPrice": 95.00
+								}
+								"""))
+				.andExpect(status().isCreated())
+				.andExpect(jsonPath("$.status").value("EXECUTED"));
+
+		mockMvc.perform(get("/api/investments/customer/CUST-4001"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.length()").value(0));
+
+		mockMvc.perform(post("/api/journals")
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("""
+								{
+								  "customerNumber": "CUST-4001",
+								  "type": "SMS",
+								  "direction": "OUTBOUND",
+								  "content": "Your EUNL sale settled in EUR.",
+								  "author": "broker-sms"
+								}
+								"""))
+				.andExpect(status().isCreated())
+				.andExpect(jsonPath("$.type").value("SMS"))
+				.andExpect(jsonPath("$.direction").value("OUTBOUND"));
+
+		mockMvc.perform(post("/api/journals")
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("""
+								{
+								  "customerNumber": "CUST-4001",
+								  "type": "NOTE",
+								  "content": "Manual follow-up completed",
+								  "author": "advisor-1"
+								}
+								"""))
+				.andExpect(status().isCreated())
+				.andExpect(jsonPath("$.direction").value("INTERNAL"));
+
+		mockMvc.perform(get("/api/journals/customer/CUST-4001").param("type", "SMS"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.length()").value(1));
 	}
 }

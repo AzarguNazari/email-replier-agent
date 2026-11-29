@@ -1,8 +1,8 @@
 INSERT INTO customers (customer_number, first_name, last_name, email, phone, state, state_reason, kyc_verified, risk_profile, cash_balance, currency, created_at, updated_at)
 VALUES
-  ('CUST-1001', 'Alice', 'Morgan', 'alice.morgan@example.com', '+1-555-0101', 'ACTIVE', NULL, TRUE, 'AGGRESSIVE', 12450.0000, 'USD', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-  ('CUST-1002', 'Bob', 'Vance', 'bob.vance@example.com', '+1-555-0102', 'BLOCKED', 'Pending source-of-funds verification', FALSE, 'CONSERVATIVE', 5200.0000, 'USD', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-  ('CUST-1003', 'Clara', 'Chen', 'clara.chen@example.com', '+1-555-0103', 'ACTIVE', NULL, TRUE, 'MODERATE', 3100.5000, 'USD', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
+  ('CUST-1001', 'Alice', 'Morgan', 'alice.morgan@example.com', '+1-555-0101', 'ACTIVE', NULL, TRUE, 'AGGRESSIVE', 12450.0000, 'EUR', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+  ('CUST-1002', 'Bob', 'Vance', 'bob.vance@example.com', '+1-555-0102', 'BLOCKED', 'Pending source-of-funds verification', FALSE, 'CONSERVATIVE', 5200.0000, 'EUR', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+  ('CUST-1003', 'Clara', 'Chen', 'clara.chen@example.com', '+1-555-0103', 'ACTIVE', NULL, TRUE, 'MODERATE', 3100.5000, 'EUR', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
 
 INSERT INTO investments (investment_class, customer_number, type, symbol, name, quantity, purchase_price, current_price, purchase_date, exchange, expense_ratio, created_at, updated_at)
 VALUES
@@ -30,7 +30,7 @@ VALUES
 INSERT INTO journals (customer_number, type, direction, subject, content, author, date)
 VALUES
   ('CUST-1001', 'EMAIL', 'INBOUND', 'TSLA order rejected', 'Hi, I tried to buy 100 shares of TSLA today and the order was rejected. Can you tell me why?', 'alice.morgan@example.com', CURRENT_TIMESTAMP),
-  ('CUST-1001', 'EMAIL', 'OUTBOUND', 'Re: TSLA order rejected', 'Hello Alice, your order ORD-100005 for $25,000.00 was rejected because your available cash balance is $12,450.00.', 'support@broker-example.com', CURRENT_TIMESTAMP),
-  ('CUST-1002', 'CHAT', 'INBOUND', 'Withdrawal blocked', 'Why was my $2,500 withdrawal rejected? I have $5,200 in my account.', 'bob.vance@example.com', CURRENT_TIMESTAMP),
+  ('CUST-1001', 'EMAIL', 'OUTBOUND', 'Re: TSLA order rejected', 'Hello Alice, your order ORD-100005 for €25,000.00 was rejected because your available cash balance is €12,450.00.', 'support@broker-example.com', CURRENT_TIMESTAMP),
+  ('CUST-1002', 'CHAT', 'INBOUND', 'Withdrawal blocked', 'Why was my €2,500 withdrawal rejected? I have €5,200 in my account.', 'bob.vance@example.com', CURRENT_TIMESTAMP),
   ('CUST-1002', 'NOTE', 'INTERNAL', 'Compliance hold', 'Account blocked pending source-of-funds documentation from customer.', 'compliance-team', CURRENT_TIMESTAMP),
   ('CUST-1003', 'EMAIL', 'INBOUND', 'SCHD dividend question', 'When is the next quarterly dividend payout for SCHD?', 'clara.chen@example.com', CURRENT_TIMESTAMP);

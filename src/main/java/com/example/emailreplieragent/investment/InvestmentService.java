@@ -4,8 +4,6 @@ import com.example.emailreplieragent.common.BusinessRuleException;
 import com.example.emailreplieragent.common.ResourceNotFoundException;
 import com.example.emailreplieragent.customer.CustomerOperations;
 import com.example.emailreplieragent.customer.CustomerSummary;
-import com.example.emailreplieragent.etf.EtfInvestment;
-import com.example.emailreplieragent.stock.StockInvestment;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

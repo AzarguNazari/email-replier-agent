@@ -32,7 +32,7 @@ import java.time.LocalDateTime;
 @Setter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @SuperBuilder
-public abstract class Investment {
+abstract class Investment {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
