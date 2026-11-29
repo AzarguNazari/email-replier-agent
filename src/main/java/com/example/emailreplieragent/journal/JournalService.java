@@ -12,7 +12,7 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
-class JournalService {
+class JournalService implements JournalOperations {
 
 	private final JournalRepository journalRepository;
 	private final CustomerOperations customerOperations;
@@ -58,6 +58,48 @@ class JournalService {
 		return journals.stream()
 				.map(this::toResponse)
 				.toList();
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public List<JournalSummary> getCustomerJournals(String customerNumber, JournalType type) {
+		return getByCustomerNumber(customerNumber, type).stream()
+				.map(this::toSummary)
+				.toList();
+	}
+
+	@Override
+	@Transactional
+	public JournalSummary recordEntry(
+			String customerNumber,
+			JournalType type,
+			JournalDirection direction,
+			String subject,
+			String content,
+			String author
+	) {
+		CreateJournalRequest request = CreateJournalRequest.builder()
+				.customerNumber(customerNumber)
+				.type(type)
+				.direction(direction)
+				.subject(subject)
+				.content(content)
+				.author(author)
+				.build();
+		return toSummary(save(request));
+	}
+
+	private JournalSummary toSummary(JournalResponse response) {
+		return new JournalSummary(
+				response.id(),
+				response.customerNumber(),
+				response.type(),
+				response.direction(),
+				response.subject(),
+				response.content(),
+				response.author(),
+				response.date()
+		);
 	}
 
 	private void validateRequest(CreateJournalRequest request) {

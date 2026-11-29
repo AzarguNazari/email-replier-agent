@@ -155,6 +155,38 @@ class InvestmentService implements InvestmentOperations {
 		);
 	}
 
+	@Override
+	@Transactional(readOnly = true)
+	public PortfolioSummary getPortfolioSummary(String customerNumber) {
+		PortfolioResponse portfolio = getPortfolio(customerNumber);
+		List<HoldingSummary> holdings = portfolio.holdings().stream()
+				.map(h -> new HoldingSummary(
+						h.symbol(),
+						h.name(),
+						h.type(),
+						h.quantity(),
+						h.purchasePrice(),
+						h.currentPrice(),
+						h.totalCost(),
+						h.marketValue(),
+						h.unrealizedPnl(),
+						h.purchaseDate(),
+						h.exchange(),
+						h.expenseRatio()
+				))
+				.toList();
+		return new PortfolioSummary(
+				portfolio.customerNumber(),
+				portfolio.currency(),
+				portfolio.cashBalance(),
+				portfolio.totalInvestedCost(),
+				portfolio.totalMarketValue(),
+				portfolio.totalUnrealizedPnl(),
+				portfolio.totalAccountValue(),
+				holdings
+		);
+	}
+
 	@Transactional
 	List<InvestmentResponse> updateMarketPrice(String symbol, UpdateMarketPriceRequest request) {
 		if (request == null || request.currentPrice() == null || request.currentPrice().compareTo(BigDecimal.ZERO) <= 0) {

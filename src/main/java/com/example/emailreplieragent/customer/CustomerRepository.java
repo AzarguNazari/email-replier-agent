@@ -9,5 +9,7 @@ interface CustomerRepository extends JpaRepository<Customer, Long> {
 
 	Optional<Customer> findByCustomerNumber(String customerNumber);
 
+	Optional<Customer> findByEmailIgnoreCase(String email);
+
 	List<Customer> findByState(CustomerState state);
 }

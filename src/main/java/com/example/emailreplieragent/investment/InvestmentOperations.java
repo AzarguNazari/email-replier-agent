@@ -18,4 +18,6 @@ public interface InvestmentOperations {
 	void reducePosition(String customerNumber, String symbol, BigDecimal quantity);
 
 	BigDecimal getQuantityHeld(String customerNumber, String symbol);
+
+	PortfolioSummary getPortfolioSummary(String customerNumber);
 }

@@ -96,7 +96,20 @@ class CustomerService implements CustomerOperations {
 	@Override
 	@Transactional(readOnly = true)
 	public CustomerSummary getRequiredCustomer(String customerNumber) {
-		Customer customer = findEntityOrThrow(customerNumber);
+		return toSummary(findEntityOrThrow(customerNumber));
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public Optional<CustomerSummary> findByEmail(String email) {
+		if (email == null || email.isBlank()) {
+			return Optional.empty();
+		}
+		return customerRepository.findByEmailIgnoreCase(email.trim())
+				.map(this::toSummary);
+	}
+
+	private CustomerSummary toSummary(Customer customer) {
 		return new CustomerSummary(
 				customer.getId(),
 				customer.getCustomerNumber(),

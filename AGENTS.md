@@ -8,10 +8,6 @@
 
 ## Tech Stack & Build
 - **Java 25** (`java.version` in `pom.xml`), **Spring Boot 4.2.0**, **Spring Data JPA**, **H2** (in-memory), **Lombok**, **LangChain4j** (`1.24.0-beta34`), **Testcontainers**.
-- If `JAVA_HOME` is not set to Java 25 in the shell, run Maven with:
-  ```bash
-  JAVA_HOME=/home/hazar/.sdkman/candidates/java/25.0.5.0+9-amzn ./mvnw test
-  ```
 - Integration tests (`EmailReplierFlowIntegrationTest`) use `@Testcontainers` (Docker must be available).
 
 ## Package Structure (Package-by-Feature)

@@ -5,6 +5,7 @@ import com.example.emailreplieragent.customer.CustomerOperations;
 import com.example.emailreplieragent.customer.CustomerState;
 import com.example.emailreplieragent.customer.CustomerSummary;
 import com.example.emailreplieragent.investment.InvestmentOperations;
+import com.example.emailreplieragent.investment.InvestmentType;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
@@ -19,7 +20,7 @@ import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
-class OrderService {
+class OrderService implements OrderOperations {
 
 	private final OrderRepository orderRepository;
 	private final CustomerOperations customerOperations;
@@ -75,6 +76,66 @@ class OrderService {
 				? orderRepository.findByCustomerNumberOrderByCreatedAtDesc(customerNumber)
 				: orderRepository.findByCustomerNumberAndStatusOrderByCreatedAtDesc(customerNumber, status);
 		return orders.stream().map(this::toResponse).toList();
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public Optional<OrderSummary> findByOrderNumber(String orderNumber) {
+		return getByOrderNumber(orderNumber).map(this::toSummary);
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public List<OrderSummary> getCustomerOrders(String customerNumber, OrderStatus status) {
+		return getByCustomerNumber(customerNumber, status).stream()
+				.map(this::toSummary)
+				.toList();
+	}
+
+	@Override
+	@Transactional
+	public OrderSummary placeOrder(
+			String customerNumber,
+			OrderType orderType,
+			InvestmentType investmentType,
+			String symbol,
+			String instrumentName,
+			BigDecimal quantity,
+			BigDecimal unitPrice,
+			BigDecimal totalAmount,
+			String exchange,
+			BigDecimal expenseRatio
+	) {
+		PlaceOrderRequest request = PlaceOrderRequest.builder()
+				.customerNumber(customerNumber)
+				.orderType(orderType)
+				.investmentType(investmentType)
+				.symbol(symbol)
+				.instrumentName(instrumentName)
+				.quantity(quantity)
+				.unitPrice(unitPrice)
+				.totalAmount(totalAmount)
+				.exchange(exchange)
+				.expenseRatio(expenseRatio)
+				.build();
+		return toSummary(placeOrder(request));
+	}
+
+	private OrderSummary toSummary(OrderResponse response) {
+		return new OrderSummary(
+				response.orderNumber(),
+				response.customerNumber(),
+				response.orderType(),
+				response.investmentType(),
+				response.symbol(),
+				response.instrumentName(),
+				response.quantity(),
+				response.unitPrice(),
+				response.totalAmount(),
+				response.status(),
+				response.rejectionReason(),
+				response.createdAt()
+		);
 	}
 
 	private String checkEligibility(
