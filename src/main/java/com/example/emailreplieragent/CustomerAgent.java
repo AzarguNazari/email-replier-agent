@@ -4,10 +4,10 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-public class EmailReplierAgentApplication {
+public class CustomerAgent {
 
 	public static void main(String[] args) {
-		SpringApplication.run(EmailReplierAgentApplication.class, args);
+		SpringApplication.run(CustomerAgent.class, args);
 	}
 
 }
