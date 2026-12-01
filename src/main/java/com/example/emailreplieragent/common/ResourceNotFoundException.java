@@ -1,8 +1,15 @@
 package com.example.emailreplieragent.common;
 
-public class ResourceNotFoundException extends RuntimeException {
+import dev.langchain4j.exception.ToolErrorVisibleToLlm;
+
+public class ResourceNotFoundException extends RuntimeException implements ToolErrorVisibleToLlm {
 
 	public ResourceNotFoundException(String message) {
 		super(message);
+	}
+
+	@Override
+	public String messageForLlm() {
+		return getMessage();
 	}
 }

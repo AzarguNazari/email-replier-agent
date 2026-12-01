@@ -1,0 +1,4 @@
+[languages.java]
+jdtlsJdk = "/home/hazar/.sdkman/candidates/java/21.0.13.0+10-amzn"
+jdk = "/home/hazar/.sdkman/candidates/java/21.0.13.0+10-amzn"
+languageLevel = "21"

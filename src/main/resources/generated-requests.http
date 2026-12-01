@@ -1,0 +1,69 @@
+### Scenario 1: Portfolio & Cash Balance Summary (getCustomerByNumber + getPortfolio + logCustomerReply)
+POST http://localhost:8080/api/agent/reply
+Content-Type: application/json
+
+{
+  "customerNumber": "CUST-1001",
+  "customerEmail": "alice.morgan@example.com",
+  "channel": "EMAIL",
+  "subject": "Inquiry about my current portfolio",
+  "message": "Hi, can you give me a breakdown of my current holdings, unrealized PnL, and available cash balance?"
+}
+
+### Scenario 2: Rejected Order Investigation by Email Only (findCustomerByEmail/getCustomerByNumber + getOrderByNumber/getCustomerOrders + getCustomerJournals + logCustomerReply)
+POST http://localhost:8080/api/agent/reply
+Content-Type: application/json
+
+{
+  "customerEmail": "alice.morgan@example.com",
+  "channel": "EMAIL",
+  "subject": "Why was my TSLA order ORD-100005 rejected?",
+  "message": "Hello, I noticed my order ORD-100005 to buy TSLA was rejected. Can you check why it failed, whether I hold any TSLA, and how much cash I have available?"
+}
+
+### Scenario 3: Blocked Account & Compliance Escalation (getCustomerByNumber + getOrderByNumber + getCustomerJournals + getPortfolio + logCustomerReply + logInternalNote)
+POST http://localhost:8080/api/agent/reply
+Content-Type: application/json
+
+{
+  "customerNumber": "CUST-1002",
+  "customerEmail": "bob.vance@example.com",
+  "channel": "CHAT",
+  "subject": "Withdrawal ORD-100008 blocked",
+  "message": "Why was my €2,500 withdrawal (ORD-100008) rejected when I have €5,200 in cash? Also, what is the current value of my BND position and what do I need to do to unblock my account?"
+}
+
+### Scenario 4: Check Holdings & Place Valid BUY Order (getCustomerByNumber + getQuantityHeld + placeOrder + getPortfolio + logCustomerReply)
+POST http://localhost:8080/api/agent/reply
+Content-Type: application/json
+
+{
+  "customerNumber": "CUST-1003",
+  "customerEmail": "clara.chen@example.com",
+  "channel": "EMAIL",
+  "subject": "Buy 2 more shares of MSFT",
+  "message": "Hi, please check how many shares of MSFT I currently hold and my cash balance, then place a BUY order for 2 shares of MSFT (STOCK, Microsoft Corporation, NASDAQ) at 425.00 EUR per share, and confirm my updated portfolio."
+}
+
+### Scenario 5: Attempt Ineligible SELL Order Exceeding Holdings (getCustomerByNumber + getQuantityHeld + placeOrder [REJECTED] + logCustomerReply)
+POST http://localhost:8080/api/agent/reply
+Content-Type: application/json
+
+{
+  "customerNumber": "CUST-1001",
+  "customerEmail": "alice.morgan@example.com",
+  "channel": "SMS",
+  "subject": "Sell 50 shares of AAPL",
+  "message": "Please place a SELL order for 50 shares of AAPL at 228.40 EUR each, and let me know if it goes through or how many shares I actually hold."
+}
+
+### Scenario 6: Order History, Dividend & Journal Context Check (getCustomerByNumber + getCustomerOrders + getCustomerJournals + getPortfolio + logCustomerReply)
+POST http://localhost:8080/api/agent/reply
+Content-Type: application/json
+
+{
+  "customerEmail": "clara.chen@example.com",
+  "channel": "EMAIL",
+  "subject": "SCHD dividend and recent orders",
+  "message": "Can you check my executed orders, confirm my recent SCHD dividend (ORD-100011), and summarize my previous support messages and current ETF holdings?"
+}

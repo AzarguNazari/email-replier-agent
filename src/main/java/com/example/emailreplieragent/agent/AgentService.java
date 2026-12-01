@@ -26,7 +26,10 @@ class AgentService {
 
 		String prompt = buildPrompt(resolvedCustomerNumber, request.customerEmail(), channel, subject, request.message().trim());
 		String reply = customerSupportAgent.handleCustomerInquiry(prompt);
-		return new AgentResponse(resolvedCustomerNumber, reply);
+		return AgentResponse.builder()
+				.customerNumber(resolvedCustomerNumber)
+				.reply(reply)
+				.build();
 	}
 
 	private String resolveCustomerNumber(AgentRequest request) {

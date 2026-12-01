@@ -133,4 +133,39 @@ class CustomerSupportAgentIntegrationTest {
 		assertThat(bobEmails.getFirst().direction()).isEqualTo(JournalDirection.OUTBOUND);
 		assertThat(bobEmails.getFirst().content()).contains("ORD-100008");
 	}
+
+	@Test
+	void agentSendsVisibleToolErrorsAndArgumentErrorsToLlm() throws Exception {
+		ToolExecutionRequest missingOrderCall = ToolExecutionRequest.builder()
+				.id("call-missing")
+				.name("getOrderByNumber")
+				.arguments("{\"orderNumber\":\"ORD-999999\"}")
+				.build();
+		ToolExecutionRequest invalidArgsCall = ToolExecutionRequest.builder()
+				.id("call-bad-args")
+				.name("getCustomerOrders")
+				.arguments("{\"customerNumber\":\"CUST-1002\",\"status\":\"INVALID_STATUS\"}")
+				.build();
+
+		ChatResponse firstTurn = ChatResponse.builder()
+				.aiMessage(AiMessage.from(List.of(missingOrderCall, invalidArgsCall)))
+				.build();
+		ChatResponse finalTurn = ChatResponse.builder()
+				.aiMessage(AiMessage.from("I could not find order ORD-999999. Please double-check the order number."))
+				.build();
+
+		when(chatModel.chat(any(ChatRequest.class)))
+				.thenReturn(firstTurn, finalTurn);
+
+		mockMvc.perform(post("/api/agent/reply")
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("""
+								{
+								  "customerNumber": "CUST-1002",
+								  "message": "Check order ORD-999999"
+								}
+								"""))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.reply").value("I could not find order ORD-999999. Please double-check the order number."));
+	}
 }

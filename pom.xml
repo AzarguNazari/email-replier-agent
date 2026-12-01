@@ -13,7 +13,7 @@
 	<version>0.0.1-SNAPSHOT</version>
 	<name>email-replier-agent</name>
 	<properties>
-		<java.version>25</java.version>
+		<java.version>21</java.version>
 		<langchain4j.version>1.24.0-beta34</langchain4j.version>
 	</properties>
 	<dependencies>
