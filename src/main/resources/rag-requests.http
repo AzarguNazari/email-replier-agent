@@ -1,0 +1,71 @@
+### RAG Scenario 1: Blocked withdrawal and source-of-funds policy (companyPolicy + getCustomerByNumber + getOrderByNumber)
+POST http://localhost:8080/api/agent/reply
+Content-Type: application/json
+
+{
+  "customerNumber": "CUST-1002",
+  "customerEmail": "bob.vance@example.com",
+  "channel": "EMAIL",
+  "subject": "Withdrawal blocked — source of funds",
+  "message": "Why was my €2,500 withdrawal (ORD-100008) rejected? According to your policy, what exactly do I need to send you to complete the source-of-funds review, and how long does the review normally take?"
+}
+
+### RAG Scenario 2: SEPA withdrawal processing time and fees (companyPolicy + getPortfolio)
+POST http://localhost:8080/api/agent/reply
+Content-Type: application/json
+
+{
+  "customerNumber": "CUST-1001",
+  "customerEmail": "alice.morgan@example.com",
+  "channel": "EMAIL",
+  "subject": "SEPA withdrawal timing and fees",
+  "message": "How long does a SEPA withdrawal in EUR normally take, is there a fee, and what is the minimum withdrawal amount? Please also confirm the cash I currently have available."
+}
+
+### RAG Scenario 3: Order rejection reasons (companyPolicy + getCustomerOrders)
+POST http://localhost:8080/api/agent/reply
+Content-Type: application/json
+
+{
+  "customerNumber": "CUST-1001",
+  "customerEmail": "alice.morgan@example.com",
+  "channel": "CHAT",
+  "subject": "Why was my TSLA order rejected?",
+  "message": "My TSLA buy order was rejected. Explain the reason you see on the order and quote the trading policy rules that apply to insufficient cash and insufficient holdings."
+}
+
+### RAG Scenario 4: KYC requirements and account reactivation (companyPolicy + getCustomerByNumber)
+POST http://localhost:8080/api/agent/reply
+Content-Type: application/json
+
+{
+  "customerNumber": "CUST-1002",
+  "customerEmail": "bob.vance@example.com",
+  "channel": "EMAIL",
+  "subject": "What do I need to unblock my account?",
+  "message": "What documents does your KYC policy require to verify my identity and source of funds, and what happens to my account once the review is approved? Can I still deposit while I am blocked?"
+}
+
+### RAG Scenario 5: Complaint handling and escalation (companyPolicy + logCustomerReply + logInternalNote)
+POST http://localhost:8080/api/agent/reply
+Content-Type: application/json
+
+{
+  "customerNumber": "CUST-1003",
+  "customerEmail": "clara.chen@example.com",
+  "channel": "EMAIL",
+  "subject": "Formal complaint about a delayed withdrawal",
+  "message": "I want to make a formal complaint because my international withdrawal is late. What is your acknowledgement time, your standard resolution target, and when should this be escalated to another team?"
+}
+
+### RAG Scenario 6: Policy question that is not covered (companyPolicy returns nothing relevant; agent must escalate instead of inventing a rule)
+POST http://localhost:8080/api/agent/reply
+Content-Type: application/json
+
+{
+  "customerNumber": "CUST-1001",
+  "customerEmail": "alice.morgan@example.com",
+  "channel": "EMAIL",
+  "subject": "Crypto staking rewards",
+  "message": "What is Investment24's policy for staking crypto and for claiming staking rewards?"
+}

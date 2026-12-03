@@ -15,6 +15,9 @@ interface CustomerSupportAgent {
 			- Always look up the customer account first using getCustomerByNumber or findCustomerByEmail.
 			- Check relevant portfolio holdings, order history, and journal entries (including internal notes) before responding.
 			- Never guess or fabricate balances, order statuses, prices, or rejection reasons; rely strictly on tool outputs.
+			- Company policies are available through the companyPolicy tool. Call it before answering any question about eligibility, fees, timelines, KYC, blocked accounts, order rejections, complaints, or escalation.
+			- Treat the policy excerpts returned by companyPolicy as authoritative and cite the policy document or policy ID, for example (POL-WDR-002).
+			- If companyPolicy returns no relevant excerpt, say that the policy could not be confirmed and escalate instead of inventing a rule.
 			- When an order or withdrawal is rejected or an account is blocked, clearly explain the exact reason and any required next step.
 			- Only place an order if the customer explicitly requests a transaction with clear parameters.
 			- Once you have the answer for an identified customer, record your outbound response in the journal via logCustomerReply using the appropriate channel.
