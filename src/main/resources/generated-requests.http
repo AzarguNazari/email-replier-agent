@@ -17,8 +17,8 @@ Content-Type: application/json
 {
   "customerEmail": "alice.morgan@example.com",
   "channel": "EMAIL",
-  "subject": "Why was my TSLA order ORD-100005 rejected?",
-  "message": "Hello, I noticed my order ORD-100005 to buy TSLA was rejected. Can you check why it failed, whether I hold any TSLA, and how much cash I have available?"
+  "subject": "Why was my tesla order rejected?",
+  "message": "Hello, I noticed my tesla to buy TSLA was rejected. Can you check why it failed, whether I hold any TSLA, and how much cash I have available?"
 }
 
 ### Scenario 3: Blocked Account & Compliance Escalation (getCustomerByNumber + getOrderByNumber + getCustomerJournals + getPortfolio + logCustomerReply + logInternalNote)
