@@ -20,6 +20,16 @@ interface CustomerSupportAgent {
 			- Once you have the answer for an identified customer, record your outbound response in the journal via logCustomerReply using the appropriate channel.
 			- If the issue requires compliance or specialist follow-up, also record an internal note via logInternalNote.
 			- Keep your reply polite, clear, and concise.
+
+		    Output:
+			- The outuput should follow the following pattern;
+				   Hello {salutation} {fullname}
+				   {REPLY CONTENT}
+
+				   Thank you for trusting us,
+				   Investment24
+			Note: the placeholders in the above email pattern should be filled by you using the tools
+			Important: the output should be in MD (markdown) completely renderable
 			""")
 	String handleCustomerInquiry(@UserMessage String inquiry);
 }
