@@ -37,12 +37,12 @@ public class PolicyTools {
 	}
 
 	@Tool("""
-			Search Investment24 company policies and return the most relevant excerpts.
-			Use this tool for questions about KYC, blocked accounts, source of funds, withdrawals,
-			trading and order rejections, fees, processing times, complaints, and escalation.
-			""")
+	Search Investment24 company policies and return the most relevant excerpts.
+	Use this tool for questions about KYC, blocked accounts, source of funds, withdrawals,
+	trading and order rejections, fees, processing times, complaints, and escalation.
+	""")
 	public List<PolicyExcerpt> companyPolicy(
-			@P("A focused natural-language question, for example: Why can a withdrawal be rejected for a blocked account?") String query
+		@P("A focused natural-language question, for example: Why can a withdrawal be rejected for a blocked account?") String query
 	) {
 		log.info("Tool call: companyPolicy(query={})", query);
 		if (query == null || query.isBlank()) {

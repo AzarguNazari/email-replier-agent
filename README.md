@@ -5,10 +5,18 @@ flowchart LR
 
     API --> AG[CustomerSupportAgent\nLLM]
 
-    AG -->|uses tools| T[Customer / Investment / Order / Journal tools]
+    AG -->|domain tools| T[Customer / Investment / Order / Journal tools]
     T --> D[(Domain data)]
     D --> T
+
+    AG -->|policy tool| PT[PolicyTools.companyPolicy]
+    PT -->|semantic search| VS[(In-memory embedding store)]
+
+    PD[Company policy docs\nclasspath:company-policy] -->|Apache Tika + splitter| ING[PolicyRagConfiguration\ningestion]
+    ING -->|BGE embeddings| VS
+
     T --> AG
+    PT --> AG
 
     AG -->|final decision| R[Reply]
     R --> API
