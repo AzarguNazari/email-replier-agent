@@ -4,7 +4,7 @@ import dev.langchain4j.service.SystemMessage;
 import dev.langchain4j.service.UserMessage;
 import dev.langchain4j.service.spring.AiService;
 
-@AiService(tools = {"customerTools", "investmentTools", "orderTools", "journalTools"})
+@AiService(tools = {"customerTools", "investmentTools", "orderTools", "journalTools", "policyTools"})
 interface CustomerSupportAgent {
 
 	@SystemMessage("""
